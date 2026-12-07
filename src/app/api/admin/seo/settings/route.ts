@@ -5,7 +5,7 @@ import { requirePermission } from "@/lib/permissions";
 import { SeoSettings } from "@/models/SeoSettings";
 import { ActivityLog } from "@/models/ActivityLog";
 import { SEO_PAGES, SEO_PAGE_BY_KEY } from "@/lib/seo-pages";
-import { SEO_SETTINGS_TAG, cleanVerification, siteCanonical } from "@/lib/seo-settings";
+import { SEO_SETTINGS_TAG, cleanAnalyticsIds, cleanVerification, siteCanonical } from "@/lib/seo-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +17,7 @@ async function load() {
     googleVerification: doc?.googleVerification || "",
     bingVerification: doc?.bingVerification || "",
     defaultShareImage: doc?.defaultShareImage || "",
+    analyticsIds: doc?.analyticsIds || "",
     pages,
   };
 }
@@ -50,6 +51,16 @@ export async function PATCH(req: NextRequest) {
         return NextResponse.json({ success: false, error: "Share image must be an https:// link or a /path" }, { status: 400 });
       }
       set.defaultShareImage = img;
+    }
+    if (body.analyticsIds !== undefined) {
+      const ids = cleanAnalyticsIds(body.analyticsIds);
+      if (ids === null) {
+        return NextResponse.json(
+          { success: false, error: "Google Analytics ID looks wrong. It starts with G- (for example G-ABC123XYZ)." },
+          { status: 400 }
+        );
+      }
+      set.analyticsIds = ids.join(", ");
     }
     const changedPages: string[] = [];
     if (body.pages && typeof body.pages === "object") {
@@ -86,7 +97,11 @@ export async function PATCH(req: NextRequest) {
       const u = perm.user;
       await ActivityLog.create({
         action: "seo.settings_update",
-        description: changedPages.length ? `Updated search titles for: ${changedPages.join(", ")}` : "Updated search verification / share image",
+        description: changedPages.length
+          ? `Updated search titles for: ${changedPages.join(", ")}`
+          : set.analyticsIds !== undefined
+          ? `Updated Google Analytics ID: ${set.analyticsIds || "(removed)"}`
+          : "Updated search verification / share image",
         actor: { userId: u.userId, name: u.name || "Admin", email: u.email || "unknown", role: u.role || "admin" },
         entityType: "system",
       });

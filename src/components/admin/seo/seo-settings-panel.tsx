@@ -15,7 +15,13 @@ const ownUrl = (p: PageEntry) => `${SITE}${p.path === "/" ? "" : p.path}`;
 const builtIn = (p: PageEntry) => ({ title: p.title, description: p.description, h1: p.h1, canonical: ownUrl(p) });
 type TextField = "title" | "description" | "h1" | "canonical";
 const TEXT_FIELDS: TextField[] = ["title", "description", "h1", "canonical"];
-type Settings = { googleVerification: string; bingVerification: string; defaultShareImage: string; pages: Record<string, Override> };
+type Settings = {
+  googleVerification: string;
+  bingVerification: string;
+  defaultShareImage: string;
+  analyticsIds: string;
+  pages: Record<string, Override>;
+};
 
 const inputCls =
   "w-full px-3 py-2 text-sm rounded-lg border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-[#5A805B]/30 disabled:opacity-60";
@@ -52,7 +58,7 @@ function effectiveDrafts(list: PageEntry[], saved: Record<string, Override>): Re
 export function SeoSettingsPanel({ canEdit }: { canEdit: boolean }) {
   const [pages, setPages] = React.useState<PageEntry[]>([]);
   const [settings, setSettings] = React.useState<Settings | null>(null);
-  const [global, setGlobal] = React.useState({ bingVerification: "", defaultShareImage: "" });
+  const [global, setGlobal] = React.useState({ bingVerification: "", defaultShareImage: "", analyticsIds: "" });
   const [drafts, setDrafts] = React.useState<Record<string, Override>>({});
   const [savingKey, setSavingKey] = React.useState<string | null>(null);
   const [filter, setFilter] = React.useState("");
@@ -65,7 +71,11 @@ export function SeoSettingsPanel({ canEdit }: { canEdit: boolean }) {
         if (!data.success) throw new Error(data.error);
         setPages(data.pageList);
         setSettings(data.settings);
-        setGlobal({ bingVerification: data.settings.bingVerification, defaultShareImage: data.settings.defaultShareImage });
+        setGlobal({
+          bingVerification: data.settings.bingVerification,
+          defaultShareImage: data.settings.defaultShareImage,
+          analyticsIds: data.settings.analyticsIds || "",
+        });
         setDrafts(effectiveDrafts(data.pageList, data.settings.pages || {}));
       } catch {
         toast.error("Couldn't load search settings");
@@ -85,7 +95,11 @@ export function SeoSettingsPanel({ canEdit }: { canEdit: boolean }) {
       if (!res.ok || !data.success) throw new Error(data.error || "Save failed");
       setSettings(data.settings);
       setDrafts(effectiveDrafts(pages, data.settings.pages || {}));
-      setGlobal({ bingVerification: data.settings.bingVerification, defaultShareImage: data.settings.defaultShareImage });
+      setGlobal({
+          bingVerification: data.settings.bingVerification,
+          defaultShareImage: data.settings.defaultShareImage,
+          analyticsIds: data.settings.analyticsIds || "",
+        });
       toast.success(okText);
     } catch (err) {
       toast.error((err as Error).message || "Save failed");
@@ -105,12 +119,26 @@ export function SeoSettingsPanel({ canEdit }: { canEdit: boolean }) {
       {/* Verification + share image */}
       <section className="p-5 sm:p-6 rounded-xl border border-border bg-card space-y-4">
         <div>
-          <h3 className="text-base font-bold text-foreground">Search engines &amp; sharing</h3>
+          <h3 className="text-base font-bold text-foreground">Search engines, analytics &amp; sharing</h3>
           <p className="text-xs text-muted-foreground mt-0.5">
             Google Search Console is already verified (verification file on the site), so nothing is needed for Google here.
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label className="space-y-1.5 block">
+            <span className="text-xs font-semibold text-foreground">Google Analytics measurement ID</span>
+            <input
+              className={`${inputCls} font-mono text-xs`}
+              disabled={!canEdit}
+              placeholder="G-E96MLPWGY5 (Torch stream, used when empty)"
+              value={global.analyticsIds}
+              onChange={(e) => setGlobal({ ...global, analyticsIds: e.target.value })}
+            />
+            <span className="block text-[11px] text-muted-foreground">
+              Google Analytics › Admin › Data streams › your web stream › Measurement ID. Up to 3, comma separated. Empty:
+              Torch&apos;s stream G-E96MLPWGY5.
+            </span>
+          </label>
           <label className="space-y-1.5 block">
             <span className="text-xs font-semibold text-foreground">Bing Webmaster code (msvalidate.01)</span>
             <input
@@ -136,7 +164,7 @@ export function SeoSettingsPanel({ canEdit }: { canEdit: boolean }) {
           <Button
             type="button"
             disabled={savingKey === "__global"}
-            onClick={() => save("__global", global, "Search engine settings saved")}
+            onClick={() => save("__global", global, "Search engine & analytics settings saved")}
             className="bg-[#5A805B] hover:bg-[#4a6b4b] text-white text-xs font-medium flex items-center gap-1.5"
           >
             <Save className="w-4 h-4" />

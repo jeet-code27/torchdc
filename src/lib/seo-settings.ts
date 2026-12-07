@@ -14,10 +14,12 @@ export type SeoSettingsData = {
   googleVerification: string;
   bingVerification: string;
   defaultShareImage: string;
+  /** Google tag IDs, comma separated ("G-ABC123, AW-123") */
+  analyticsIds: string;
   pages: Record<string, PageSeoOverride>;
 };
 
-const EMPTY: SeoSettingsData = { googleVerification: "", bingVerification: "", defaultShareImage: "", pages: {} };
+const EMPTY: SeoSettingsData = { googleVerification: "", bingVerification: "", defaultShareImage: "", analyticsIds: "", pages: {} };
 
 /** Admin › SEO settings, cached and refreshed the moment the admin saves (revalidateTag). */
 export const getSeoSettings = unstable_cache(
@@ -31,6 +33,7 @@ export const getSeoSettings = unstable_cache(
         googleVerification: doc.googleVerification || "",
         bingVerification: doc.bingVerification || "",
         defaultShareImage: doc.defaultShareImage || "",
+        analyticsIds: doc.analyticsIds || "",
         pages,
       };
     } catch {
@@ -77,6 +80,29 @@ export async function noindexPaths(): Promise<Set<string>> {
       .map(([k]) => SEO_PAGE_BY_KEY[k]?.path)
       .filter((p): p is string => Boolean(p))
   );
+}
+
+/** Torch's Google Analytics stream (torchdc.co), used when no ID is set on Admin › SEO */
+export const DEFAULT_ANALYTICS_ID = "G-E96MLPWGY5";
+
+/** Google tag IDs the website loads: the ones set on Admin › SEO, else Torch's stream */
+export function analyticsIdsFor(settings: { analyticsIds?: string }): string[] {
+  const ids = String(settings.analyticsIds || "").split(/[\s,]+/).filter(Boolean);
+  return ids.length ? ids : [DEFAULT_ANALYTICS_ID];
+}
+
+/**
+ * Google tag IDs as typed on Admin › SEO, cleaned: "G-XXXX", "GT-XXXX" or "AW-XXXX", upper case, at most 3.
+ * The whole gtag snippet may be pasted; the IDs are picked out of it. Returns null when something isn't an ID.
+ */
+export function cleanAnalyticsIds(input: unknown): string[] | null {
+  const raw = String(input ?? "").trim();
+  if (!raw) return [];
+  const found = raw.toUpperCase().match(/\b(?:G|GT|AW)-[A-Z0-9]{4,15}\b/g) || [];
+  const ids = Array.from(new Set(found)).slice(0, 3);
+  // Plain text (not a pasted snippet) must be only IDs
+  if (!/<script|gtag/i.test(raw) && raw.split(/[\s,]+/).filter(Boolean).some((w) => !ids.includes(w.toUpperCase()))) return null;
+  return ids.length ? ids : null;
 }
 
 /** "google-site-verification" tags are often pasted whole; keep only the content value. */

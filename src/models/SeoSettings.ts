@@ -19,6 +19,8 @@ export interface ISeoSettings extends Document {
   bingVerification?: string;
   /** Image used when a page is shared (link previews), absolute URL or /path */
   defaultShareImage?: string;
+  /** Google Analytics / Google tag IDs (G-..., GT-, AW-), comma separated */
+  analyticsIds?: string;
   /** Overrides per page key (see src/lib/seo-pages.ts) */
   pages: Map<string, IPageSeo>;
   updatedAt: Date;
@@ -41,6 +43,7 @@ const SeoSettingsSchema = new Schema<ISeoSettings>(
     googleVerification: { type: String, default: "" },
     bingVerification: { type: String, default: "" },
     defaultShareImage: { type: String, default: "" },
+    analyticsIds: { type: String, default: "" },
     pages: { type: Map, of: PageSeoSchema, default: {} },
   },
   { timestamps: true }

@@ -7,8 +7,9 @@ import { CartProvider } from "@/context/cart-context";
 import { StoreAgeGate } from "@/components/storefront/store-age-gate";
 import { StorefrontShell } from "@/components/storefront/storefront-shell";
 import { pageKeyInlineScript } from "@/lib/page-key";
-import { getSeoSettings } from "@/lib/seo-settings";
+import { analyticsIdsFor, getSeoSettings } from "@/lib/seo-settings";
 import { customAreaPages } from "@/lib/site-pages";
+import { AnalyticsTags } from "@/components/storefront/analytics-tags";
 
 import { SessionProvider } from "@/components/auth/session-provider";
 
@@ -78,6 +79,8 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   // Neighborhood pages made on Admin › Pages join the footer, menu and homepage lists
+  // Google Analytics IDs set on Admin › SEO
+  const analyticsIds = analyticsIdsFor(await getSeoSettings());
   const extraAreas = (await customAreaPages())
     .filter((p) => p.state)
     .map((p) => ({ slug: p.slug, name: p.name, state: p.state as "DC" | "MD" | "VA" }));
@@ -109,6 +112,7 @@ export default async function RootLayout({
               {/* Immediate 21+ Age Gate Modal */}
               <StoreAgeGate />
               <StorefrontShell extraAreas={extraAreas}>{children}</StorefrontShell>
+              <AnalyticsTags ids={analyticsIds} />
             </CartProvider>
           </ThemeProvider>
         </SessionProvider>
