@@ -110,6 +110,42 @@ export function buildCopyText(order: AdminOrder) {
   return lines.filter(Boolean).join('\n\n'); // blank line between each line, per owner
 }
 
+/** "$160" for whole dollars, "$12.50" otherwise */
+const dollars = (n: number) => {
+  const v = Math.round(Number(n || 0) * 100) / 100;
+  return `$${Number.isInteger(v) ? v : v.toFixed(2)}`;
+};
+
+/**
+ * Confirmation text staff send the customer (client request, Nov 30: CONFIRMATION-TEXT.md), word for word.
+ * Current items and total (including staff edits); no name or order number; no size when there is none.
+ */
+export function buildConfirmationText(order: AdminOrder) {
+  const lines = order.items.map((i) => `${i.quantity}× ${i.name}${i.weight ? ` ${i.weight}` : ''}: ${dollars(i.price * i.quantity)}`);
+  const parts = ['Your Torch order is confirmed.', lines.join('\n')];
+  if (order.fulfillment === 'pickup') {
+    parts.push(
+      `Total: ${dollars(order.total)}, cash at pickup.\nWe kindly ask for exact cash, since we may not be able to provide change. Thank you!`,
+      'Your order will be ready for curbside pickup at 1000 G St NW. Text us when you arrive.'
+    );
+  } else {
+    parts.push(
+      `Delivery Fee: ${order.deliveryFee ? dollars(order.deliveryFee) : 'Free'}`,
+      `Total: ${dollars(order.total)}, cash on delivery.\nWe kindly ask for exact cash, since our drivers don't carry change. Thank you!`,
+      "Delivery usually takes 30 to 90 minutes. Your driver will reach out with a more exact ETA once they're on the way. When they arrive, please meet them outside at their car."
+    );
+  }
+  parts.push('Questions? Call or text (202) 468-1966.');
+  return parts.join('\n\n');
+}
+
+/** sms: link with the customer's number and the message filled in */
+export function smsHref(phone: string, body: string) {
+  const digits = phone.replace(/[^\d+]/g, '');
+  const number = digits.startsWith('+') ? digits : digits.length === 10 ? `+1${digits}` : digits.length === 11 && digits.startsWith('1') ? `+${digits}` : digits;
+  return `sms:${number}?&body=${encodeURIComponent(body)}`;
+}
+
 export async function copyToClipboard(text: string) {
   try {
     await navigator.clipboard.writeText(text);

@@ -9,9 +9,7 @@ export function StoreFooter() {
   return (
     <footer className="footer">
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        <span className="footer__lead">
-          Order online or by phone. Free delivery in DC.
-        </span>
+        <h3>Contact</h3>
 
         <a className="footer__line" href="tel:+12024681966">
           <span className="footer__ic">
@@ -97,7 +95,7 @@ export function StoreFooter() {
         <div>
           <h3>Shop</h3>
           <Link href="/flowers">Flower</Link>
-          <Link href="/product-category/pre-rolls">Pre-rolls</Link>
+          <Link href="/product-category/pre-rolls">Pre-Rolls</Link>
           <Link href="/product-category/disposables">Disposables</Link>
           <Link href="/product-category/cartridges">Cartridges</Link>
           <Link href="/product-category/concentrates">Concentrates</Link>

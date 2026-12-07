@@ -3,11 +3,18 @@
 import * as React from "react";
 import Link from "next/link";
 
+/**
+ * Client site, Nov 29: the "Light Up Late" night slide is switched off (code kept for later; set to true to bring it back).
+ * With one slide there are no dots, no swiping and no autoplay.
+ */
+const SHOW_NIGHT_SLIDE = false;
+
 export function StoreHeroCarousel() {
   const [currentSlide, setCurrentSlide] = React.useState(0);
-  const n = 2;
+  const n = SHOW_NIGHT_SLIDE ? 2 : 1;
 
   React.useEffect(() => {
+    if (n < 2) return;
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % n);
     }, 7500);
@@ -26,7 +33,7 @@ export function StoreHeroCarousel() {
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStart === null) return;
+    if (touchStart === null || n < 2) return;
     const diff = e.changedTouches[0].clientX - touchStart;
     if (Math.abs(diff) > 40) {
       if (diff < 0) {
@@ -279,6 +286,8 @@ export function StoreHeroCarousel() {
             </svg>
           </div>
 
+{SHOW_NIGHT_SLIDE && (
+            <>
           {/* Mobile Slide 2: Open Late */}
           <div
             style={{
@@ -542,12 +551,15 @@ export function StoreHeroCarousel() {
               </g>
             </svg>
           </div>
+            </>
+          )}
         </div>
       </div>
 
-      {/* Mobile Dots */}
+      {/* Mobile Dots (only with more than one slide) */}
+      {n > 1 && (
       <div className="dots hero--mobile-dots">
-        {[0, 1].map((idx) => (
+        {Array.from({ length: n }, (_, idx) => idx).map((idx) => (
           <button
             key={idx}
             type="button"
@@ -559,6 +571,7 @@ export function StoreHeroCarousel() {
           </button>
         ))}
       </div>
+      )}
 
       {/* ================= DESKTOP HERO (400px) ================= */}
       <div
@@ -797,6 +810,8 @@ export function StoreHeroCarousel() {
             </svg>
           </div>
 
+{SHOW_NIGHT_SLIDE && (
+            <>
           {/* Desktop Slide 2: Open Late */}
           <div
             style={{
@@ -1101,12 +1116,15 @@ export function StoreHeroCarousel() {
               </g>
             </svg>
           </div>
+            </>
+          )}
         </div>
       </div>
 
-      {/* Desktop Dots */}
+      {/* Desktop Dots (only with more than one slide) */}
+      {n > 1 && (
       <div className="dots hero--desktop-dots">
-        {[0, 1].map((idx) => (
+        {Array.from({ length: n }, (_, idx) => idx).map((idx) => (
           <button
             key={idx}
             type="button"
@@ -1118,6 +1136,7 @@ export function StoreHeroCarousel() {
           </button>
         ))}
       </div>
+      )}
     </>
   );
 }

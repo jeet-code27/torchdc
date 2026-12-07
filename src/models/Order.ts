@@ -10,6 +10,8 @@ export interface IOrderItem {
   tier?: string;
   category?: string;
   quantity: number;
+  /** Added by staff after the order was placed (Admin › edit items) */
+  addedByStaff?: boolean;
 }
 
 export interface IOrderCustomer {
@@ -68,6 +70,10 @@ export interface IOrder extends Document {
   history?: IOrderHistoryEntry[];
   /** Test orders are left out of the admin lists and every total */
   isTest?: boolean;
+  /** Items and total as the customer placed them, saved the first time staff edit the items */
+  originalItems?: IOrderItem[];
+  originalTotal?: number;
+  itemsEditedAt?: Date;
   completedAt?: Date | null;
   /** Set once the "still waiting" push reminder went out */
   alertReminderSentAt?: Date;
@@ -86,6 +92,7 @@ const OrderItemSchema = new Schema<IOrderItem>(
     tier: { type: String, default: "" },
     category: { type: String, default: "" },
     quantity: { type: Number, required: true, min: 1, default: 1 },
+    addedByStaff: { type: Boolean, default: false },
   },
   { _id: false }
 );
@@ -233,6 +240,17 @@ const OrderSchema = new Schema<IOrder>(
       default: null,
     },
     alertReminderSentAt: {
+      type: Date,
+    },
+    // Staff item edits (client request, Nov 30): what the customer first ordered
+    originalItems: {
+      type: [OrderItemSchema],
+      default: undefined,
+    },
+    originalTotal: {
+      type: Number,
+    },
+    itemsEditedAt: {
       type: Date,
     },
   },

@@ -11,7 +11,7 @@ const CATEGORIES = [
     image: "/assets/img/flower.webp",
   },
   {
-    name: "Pre-rolls",
+    name: "Pre-Rolls",
     slug: "pre-rolls",
     href: "/product-category/pre-rolls",
     image: "/assets/img/preroll.webp",

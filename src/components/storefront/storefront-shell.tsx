@@ -45,8 +45,7 @@ export function StorefrontShell({ children, extraAreas = NO_EXTRA }: StorefrontS
 
       {/* 1. Global Announcement Status Bar (Open Hours & Location) */}
       <StoreStatusBar />
-      {/* People kept walking in at 1000 G St NW (client site, Nov 8) */}
-      <div className="nowalkin">Delivery &amp; Curbside Pickup · No Walk-Ins</div>
+      {/* "No Walk-Ins" is part of the status bar since the client's Nov 30 update */}
 
       {/* 2. Persistent Global Navbar (Search, Cart Drawer, User Menu, Mobile Navigation) */}
       <StoreNavbar />

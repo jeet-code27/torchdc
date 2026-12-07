@@ -14,7 +14,7 @@ export const STORE_CATEGORIES: CategoryOption[] = [
   { slug: "best", name: "Best Sellers" },
   { slug: "new", name: "New Arrivals" },
   { slug: "flowers", name: "Flower" },
-  { slug: "pre-rolls", name: "Pre-rolls" },
+  { slug: "pre-rolls", name: "Pre-Rolls" },
   { slug: "disposables", name: "Disposables" },
   { slug: "cartridges", name: "Cartridges" },
   { slug: "concentrates", name: "Concentrates" },

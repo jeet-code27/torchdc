@@ -279,7 +279,8 @@ button { font-family: inherit; cursor: pointer; }
 .pdp__info h1 { margin: 2px 0 0; font-size: 30px; font-weight: 800; letter-spacing: -0.6px; line-height: 1.08; }
 .pdp__price { font-size: 24px; font-weight: 800; margin-top: 4px; }
 .pdp__desc { margin: 6px 0 0; line-height: 1.65; color: #333333; }
-.weights { margin-top: 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.weights { margin-top: 8px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; } /* Nov 30: all sizes on one row */
+.weights .weight { padding-left: 4px; padding-right: 4px; }
 .weight { height: 64px; border-radius: 16px; border: 2px solid #E3E8E3; background: #FFFFFF; color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
 .weight strong { font-size: 16px; }
 .weight span { font-size: 13px; color: var(--muted); }
@@ -855,6 +856,59 @@ body:has(.cartbar.is-on) .footer { padding-bottom: 100px; }
 /* Nov 10: hotel and quadrant pages: chips wrap, no extra side padding */
 .narrow .hoods { padding-left: 0; padding-right: 0; }
 .narrow .hoods__rail { display: flex; flex-wrap: wrap; overflow: visible; margin: 14px 0 0; padding: 0; }
+
+/* Nov 29: homepage heading block moved above the FAQ */
+.about__eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 2px; color: #E8561E; margin-bottom: -6px; }
+.dinfo--faq .about { margin-bottom: 32px; }
+
+/* Nov 29: neighborhoods section sits below the FAQ */
+.dinfo--faq .hoods { margin-bottom: 8px; }
+@media (min-width: 900px) { .dinfo--faq .hoods { padding: 0 0 32px; max-width: 820px; margin: 0; } }
+
+/* Nov 29: desktop slider art scales down instead of being cut off in the middle column */
+.hero--desktop .hero__track > div:first-child > svg { flex: 0 1 330px !important; min-width: 0; max-width: 48%; width: auto; height: auto; max-height: 380px; }
+.hero--desktop .hero__track > div:first-child { padding-left: clamp(28px, 4vw, 56px) !important; gap: 16px; }
+
+/* Nov 30: one top bar (open status + delivery/no walk-ins), replaces the separate orange banner */
+.openbar { flex-wrap: nowrap; white-space: nowrap; }
+.openbar__sep { opacity: .4; }
+.openbar__walk { color: #C24A15; font-weight: 700; }
+.ob-s { display: none; }
+@media (max-width: 600px) { .ob-l { display: none; } .ob-s { display: inline; } .openbar { padding: 8px 10px; font-size: 13px; } }
+@media (max-width: 380px) { .openbar { font-size: 12px; gap: 6px; padding: 8px 6px; } }
+
+/* Nov 30: deals page decluttered */
+body[data-page="deals"] .seg--top { margin-top: 16px; }
+.dealmore { margin: 36px 16px 0; }
+.dealmore .dealsum { font-size: 14px; color: #555555; }
+.dealmore .updated { display: block; margin-top: 6px; font-size: 12.5px; color: #777777; }
+@media (min-width: 900px) { .shell .dealmore { margin-left: 0; margin-right: 0; max-width: 760px; } }
+.dealcard--wake { border-color: #F6D3BE; background: #FFFAF6; }
+.dealtag--or { background: #FFF1E8; color: #C24A15; }
+.drow__go--or { background: #C24A15; }
+.drow > .drow__go--off { flex: none; display: flex; background: #BBBBBB; cursor: default; font-size: 18px; color: #FFFFFF; }
+.dealcard__when { font-size: 13px; }
+.dealtag { letter-spacing: 0.2px; font-size: 12px; }
+body[data-page="deals"] .pagehead + .catintro { margin-bottom: 0; }
+.dealfaq { margin: 32px 16px 0; max-width: 760px; }
+.dealupd { display: block; margin: 12px 16px 0; font-size: 12.5px; color: #777777; }
+@media (min-width: 900px) { .shell .dealfaq, .shell .dealupd { margin-left: 0; margin-right: 0; } }
+.dealfaq .faq { padding: 0; max-width: none; margin: 0; }
+@media (min-width: 900px) { body[data-page="deals"] .shell .catintro { margin-left: 0; margin-right: 0; } }
+
+/* Nov 30: live search dropdown */
+.search, .dsearch { position: relative; }
+.sdrop { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 40; background: #FFFFFF; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 12px 30px rgba(0,0,0,0.12); padding: 6px; max-height: 70vh; overflow-y: auto; }
+.sdrop[hidden] { display: none; }
+.sdrop__row { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 12px; text-decoration: none; color: var(--ink); }
+.sdrop__row:hover, .sdrop__row.is-on { background: #F1F6F0; }
+.sdrop__row img { flex: none; width: 44px; height: 44px; border-radius: 10px; object-fit: cover; background: #F2F4F2; }
+.sdrop__row span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sdrop__row strong { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sdrop__row small { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sdrop__row b { flex: none; font-size: 14.5px; }
+.sdrop__all { display: block; margin-top: 4px; padding: 11px 10px; border-top: 1px solid var(--line); font-weight: 700; font-size: 14px; color: var(--green-dark); text-decoration: none; }
+.sdrop__none { padding: 14px 12px; font-size: 14px; color: var(--muted); }
 
 
 /* ==========================================================================

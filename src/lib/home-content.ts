@@ -6,9 +6,9 @@ import type { Faq } from "@/lib/category-content";
  * Word for word. Answers may contain links. Browser-safe.
  */
 
-export const HOME_H1 = "Washington DC Weed Delivery & Cannabis Dispensary";
+export const HOME_H1 = "Cannabis Dispensary & Delivery in Washington, DC";
 export const HOME_PARAGRAPHS = [
-  "Torch delivers cannabis across Washington DC, Maryland and Virginia in 30 to 90 minutes, every day from 7AM to 11PM. Delivery is free in DC and starts at $20 in Maryland and Virginia. Pay cash on delivery. You must be 21+ with a valid photo ID. Order online or call (202) 468-1966.",
+  "Torch delivers cannabis across Washington, DC, Maryland and Virginia in 30 to 90 minutes, every day from 7AM to 11PM. Delivery is free in DC and starts at $20 in Maryland and Virginia. Pay cash on delivery. You must be 21+ with a valid photo ID. Order online or call (202) 468-1966.",
   "Order weed online from our Downtown DC dispensary for same-day delivery: flower, pre-rolls, THC disposables and edibles, with late-night orders until 11PM.",
 ];
 export const HOME_FACT_CHIPS = [
@@ -44,7 +44,7 @@ export const HOME_FAQ: Faq[] = [
   },
   {
     q: "Do you deliver to Maryland and Virginia?",
-    a: "Yes. Torch delivers to Maryland and Virginia up to 25 miles from DC. Delivery is $20 inside the Beltway or within 2 miles outside it, and $40 farther out. More than 25 miles away? Call or text (202) 468-1966 before ordering.",
+    a: "Yes. Torch delivers to many areas in Maryland and Virginia. Delivery is $20 inside the Beltway or within 2 miles outside it, and $40 farther out. Enter your address at checkout, or call or text (202) 468-1966, to confirm we deliver to you.",
   },
   {
     q: "What products do you carry?",
@@ -56,7 +56,7 @@ export const HOME_FAQ: Faq[] = [
   },
   {
     q: "Which neighborhoods do you deliver to?",
-    a: `All of Washington, DC, plus Maryland and Virginia up to 25 miles from DC. DC neighborhoods include ${hoodLinks("DC")}. In Maryland we deliver to ${hoodLinks("MD")}, and in Virginia to ${hoodLinks("VA")}.`,
+    a: `All of Washington, DC, plus many areas in Maryland and Virginia. DC neighborhoods include ${hoodLinks("DC")}. In Maryland we deliver to ${hoodLinks("MD")}, and in Virginia to ${hoodLinks("VA")}.`,
   },
   {
     q: "How old do I need to be?",

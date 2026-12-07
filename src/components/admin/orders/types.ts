@@ -11,6 +11,9 @@ export type AdminOrderItem = {
   category?: string;
   /** Flower tier (Midshelf / Topshelf / Exotic), shown in the admin order copy only */
   tier?: string;
+  productId?: string;
+  image?: string;
+  addedByStaff?: boolean;
 };
 
 export type AdminOrderHistoryEntry = {
@@ -38,7 +41,12 @@ export type AdminOrder = {
   isAgeVerified?: boolean;
   isTest?: boolean;
   createdAt: string; // ISO date
+  /** Order version, sent back when staff edit items (stops two people overwriting each other) */
+  updatedAt?: string;
   history?: AdminOrderHistoryEntry[];
+  /** Set once staff edited the items: what the customer first ordered */
+  originalItems?: AdminOrderItem[];
+  originalTotal?: number;
 };
 
 /** Persist a status change for one or more orders. Must resolve only after the server saved it. */

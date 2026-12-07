@@ -16,7 +16,7 @@ export const CATEGORY_LABEL: Record<string, string> = {
 
 export const CATEGORY_INTRO: Record<string, string> = {
   flowers:
-    "Shop weed flower by the eighth, quarter, half ounce or ounce at Torch, delivered across DC, Maryland and Virginia. Pick your tier: Midshelf, quality flower priced for everyday value; Topshelf, our top shelf lineup of trusted classics; or Exotic, our most premium cannabis flower in rare, small-batch strains. Every strain is labeled Indica, Sativa or Hybrid. Free delivery in DC, 7AM to 11PM.",
+    "Shop cannabis flower by the eighth, quarter, half ounce or ounce at Torch, delivered across DC, Maryland and Virginia. Pick your tier: Midshelf, quality flower priced for everyday value; Topshelf, our top shelf lineup of trusted classics; or Exotic, our most premium cannabis flower in rare, small-batch strains. Every strain is labeled Indica, Sativa or Hybrid. Free delivery in DC, 7AM to 11PM.",
   "pre-rolls":
     "Shop pre-rolls in DC from Torch, from classic flower pre-rolls to infused pre-rolls, in Indica, Sativa and Hybrid. Same-day pre-roll delivery, free anywhere in DC, 7AM to 11PM.",
   disposables:
@@ -57,7 +57,7 @@ export const CATEGORY_FAQ: Record<string, { title: string; items: Faq[] }> = {
     ],
   },
   "pre-rolls": {
-    title: "Pre-rolls FAQ",
+    title: "Pre-Rolls FAQ",
     items: [
       { q: "What are infused pre-rolls?", a: "Infused pre-rolls, sometimes called enhanced pre-rolls, have extra concentrate added for a stronger effect." },
       { q: "Do you have Indica, Sativa and Hybrid pre-rolls?", a: "Yes. Every pre-roll is labeled Indica, Sativa or Hybrid. Sizes vary by product, so check each item above." },
@@ -116,9 +116,9 @@ export const CATEGORY_PAGE_SLUGS = ["flowers", "pre-rolls", "disposables", "cart
 
 export type CategoryCopy = { label: string; h1: string; intro: string; faqTitle: string; faq: Faq[] };
 
-const CATEGORY_H1: Record<string, string> = {
+export const CATEGORY_H1: Record<string, string> = {
   flowers: "Cannabis Flower",
-  "pre-rolls": "Pre-rolls",
+  "pre-rolls": "Pre-Rolls",
   disposables: "Disposables",
   cartridges: "Cartridges",
   concentrates: "Concentrates",

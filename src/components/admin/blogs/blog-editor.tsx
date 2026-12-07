@@ -462,9 +462,9 @@ export function BlogEditor({ blogId }: { blogId?: string }) {
               <label className={labelCls}>&quot;Order now&quot; links at the end</label>
               <select value={form.shopLinks} onChange={(e) => set("shopLinks", e.target.value)} className={inputCls}>
                 <option value="">Pick from the title</option>
-                <option value="all">Flower, Pre-rolls, Disposables, Edibles</option>
+                <option value="all">Flower, Pre-Rolls, Disposables, Edibles</option>
                 <option value="flowers">Flower</option>
-                <option value="pre-rolls">Pre-rolls</option>
+                <option value="pre-rolls">Pre-Rolls</option>
                 <option value="disposables">Disposables</option>
                 <option value="cartridges">Cartridges</option>
                 <option value="concentrates">Concentrates</option>

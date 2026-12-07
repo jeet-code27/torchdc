@@ -1,5 +1,7 @@
 "use client";
 
+import { useLiveSearch, useSearchIndex } from "./live-search";
+import { rankEntries } from "@/lib/live-search";
 import * as React from "react";
 import Link from "next/link";
 import { useCart } from "@/context/cart-context";
@@ -13,7 +15,7 @@ import { FaqSection, defaultCategoryCopy, type CategoryCopy } from "@/lib/catego
 const CATEGORY_PILLS = [
   { slug: "all", label: "All" },
   { slug: "flowers", label: "Flower" },
-  { slug: "pre-rolls", label: "Pre-rolls" },
+  { slug: "pre-rolls", label: "Pre-Rolls" },
   { slug: "disposables", label: "Disposables" },
   { slug: "cartridges", label: "Cartridges" },
   { slug: "concentrates", label: "Concentrates" },
@@ -69,12 +71,22 @@ export function ShopCatalog({
     return counts;
   }, [products]);
 
+  // Search results use the same search as the live dropdown (names first, descriptions, typos, shopper words)
+  const searchIndex = useSearchIndex(Boolean(searchQuery.trim()));
+  const searchRank = React.useMemo(() => {
+    const q = searchQuery.trim();
+    if (!q || !searchIndex) return null;
+    return new Map(rankEntries(searchIndex, q).map((e, i) => [e.s, i]));
+  }, [searchIndex, searchQuery]);
+
   const filteredProducts = React.useMemo(() => {
     const words = searchQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    return products.filter((p) => {
+    const list = products.filter((p) => {
       if (tab !== "all" && (p.category || "").toLowerCase() !== tab) return false;
       if (isFlowers && p.tier !== activeTier) return false;
       if (words.length) {
+        if (searchRank) return searchRank.has(p.slug);
+        // until the search index has loaded: plain word match
         const hay = `${p.name} ${p.subtitle || ""} ${p.strain || ""} ${p.tier || ""} ${p.category || ""}`.toLowerCase();
         return words.every((w) => hay.includes(w));
       }
@@ -82,7 +94,9 @@ export function ShopCatalog({
       if (isNew) return Boolean(p.isNewArrival);
       return true;
     });
-  }, [products, tab, isFlowers, activeTier, searchQuery, isBest, isNew]);
+    if (words.length && searchRank) list.sort((a, b) => (searchRank.get(a.slug) ?? 0) - (searchRank.get(b.slug) ?? 0));
+    return list;
+  }, [products, tab, isFlowers, activeTier, searchQuery, isBest, isNew, searchRank]);
 
   const title = searchQuery.trim()
     ? `Results for "${searchQuery.trim()}"`
@@ -120,8 +134,10 @@ export function ShopCatalog({
     window.history.replaceState(null, "", url);
   };
 
+  const live = useLiveSearch(searchInput, "shop");
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    live.close();
     setSearchQuery(searchInput);
   };
 
@@ -148,7 +164,9 @@ export function ShopCatalog({
             placeholder="What are you looking for today?"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
+            {...live.inputProps}
           />
+          {live.dropdown}
         </form>
 
         <div className="shopbar">
@@ -197,7 +215,11 @@ export function ShopCatalog({
         <div className="pagehead">
           <div>
             {/* Category label, intro and FAQ: only on that category's own tab, not during a search */}
-            {catCopy && cc.label && <span className="eyebrow catlabel">{cc.label}</span>}
+            {catCopy && cc.label && (
+              <span data-nosnippet="" className="eyebrow catlabel">
+                {cc.label}
+              </span>
+            )}
             <h1>{catCopy && cc.h1 ? cc.h1 : title}</h1>
             <span className="muted">
               {filteredProducts.length} {filteredProducts.length === 1 ? "product" : "products"}

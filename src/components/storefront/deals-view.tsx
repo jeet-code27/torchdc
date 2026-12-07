@@ -6,98 +6,96 @@ import { ShopSidebar } from "./shop-sidebar";
 import { ShopCartSidebar } from "./shop-cart-sidebar";
 import { ShopStickyCartBar } from "./shop-sticky-cart-bar";
 import { FlowerTier, DEALS, WEIGHTS, inWakeWindow } from "@/lib/deals";
+import { FaqSection } from "@/lib/category-content";
+import { DEALS_FAQ, DEALS_INTRO } from "@/lib/deals-content";
 
-/** Deals page copy and price table from the client site (deals.html, Nov 10), word for word */
-const DEALS_SUMMARY = "The best weed deals in DC, every day. Looking for cheap weed? Midshelf ounces start at $100, and our bundle deals save you more on half ounces and ounces. Deals apply automatically in your cart, with delivery across DC, Maryland and Virginia.";
-const DEALS_UPDATED = "Last updated: October 25, 2026";
-const DEALS_TABLE_HTML = "<div class=\"tablewrap\"><table class=\"dealtable\"><caption class=\"sr-only\">Torch flower deals by tier</caption><thead><tr><th scope=\"col\">Deal</th><th scope=\"col\">Midshelf</th><th scope=\"col\">Topshelf</th><th scope=\"col\">Exotic</th><th scope=\"col\">When</th></tr></thead><tbody><tr><th scope=\"row\">Bundle Deal<small>Half ounces, mix any strains in a tier</small></th><td>2 for $130<br>3 for $190<br>4 for $250</td><td>2 for $180<br>3 for $270<br>4 for $340</td><td>2 for $250<br>3 for $360<br>4 for $480</td><td>7AM to 11PM daily</td></tr><tr><th scope=\"row\">Stack &amp; Save<small>Flower by the ounce</small></th><td>2 oz for $180<br>3 oz for $260<br>4 oz for $340</td><td>2 oz for $260<br>3 oz for $360<br>4 oz for $440</td><td>2 oz for $400<br>3 oz for $570<br>4 oz for $750</td><td>7AM to 11PM daily</td></tr><tr><th scope=\"row\">Half-Pound Haul<small>8 oz</small></th><td>$640</td><td>$840</td><td>$1320</td><td>7AM to 11PM daily</td></tr><tr><th scope=\"row\">Wake &amp; Bake<small>One half ounce, limit 1 per customer per day</small></th><td>$60</td><td>$80</td><td>$120</td><td>9AM to 12PM daily</td></tr></tbody></table></div>";
+const TIER_ORDER: FlowerTier[] = ["Midshelf", "Topshelf", "Exotic"];
 
-interface TierNoteInfo {
-  key: FlowerTier;
-  label: string;
-  tagline: string;
+type DealRow = { label: string; price: number; save: number };
+type Card = { title: string; tag: string; desc: string; rows: DealRow[]; wake?: boolean };
+
+/** Hour of the day in DC (0 to 23) */
+function dcHour() {
+  try {
+    return parseInt(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hour12: false }).format(new Date()), 10) % 24;
+  } catch {
+    return 0;
+  }
 }
 
-const TIER_META: Record<FlowerTier, TierNoteInfo> = {
-  Midshelf: {
-    key: "Midshelf",
-    label: "Midshelf",
-    tagline: "Quality flower, priced for value.",
-  },
-  Topshelf: {
-    key: "Topshelf",
-    label: "Topshelf",
-    tagline: "Our core lineup, now in bulk.",
-  },
-  "Exotic": {
-    key: "Exotic",
-    label: "Exotic",
-    tagline: "Small-batch, hard-to-find strains, better by the ounce.",
-  },
-};
+const noopSubscribe = () => () => {};
 
+/**
+ * Deals page, client site Nov 30 (deals.html + dealsPage() in site.js): category-style header, tier switch, deal cards
+ * (Wake & Bake is its own card: on top and orange from 9AM to 12PM, at the bottom and grayed out the rest of the day),
+ * then the Deals FAQ.
+ */
 export function DealsView({ h1 = "" }: { h1?: string }) {
   const [selectedTier, setSelectedTier] = React.useState<FlowerTier>("Midshelf");
-  // DC-time Wake & Bake window, read after mount so server and client HTML match
-  const [wakeOn, setWakeOn] = React.useState(false);
+  // DC-time Wake & Bake window, read after mount so server and client HTML match; refreshed every minute
+  const [now, setNow] = React.useState<{ wakeOn: boolean; hour: number } | null>(null);
   React.useEffect(() => {
-    const tick = () => setWakeOn(inWakeWindow());
+    const tick = () => setNow({ wakeOn: inWakeWindow(), hour: dcHour() });
     tick();
     const id = window.setInterval(tick, 60_000);
     return () => window.clearInterval(id);
   }, []);
+  const isBrowser = React.useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const wakeOn = Boolean(now?.wakeOn);
 
-  const TIER_ORDER: FlowerTier[] = ["Midshelf", "Topshelf", "Exotic"];
-  const nextTier = TIER_ORDER[TIER_ORDER.indexOf(selectedTier) + 1];
-  const lowestWake = Math.min(...TIER_ORDER.map((t) => DEALS[t].wake));
-  const meta = TIER_META[selectedTier];
-  const dealConfig = DEALS[selectedTier];
-  const weightsConfig = WEIGHTS[selectedTier];
-
-  // Savings are shown against the tier chart price per unit (same as the client deals page)
-  const halfUnitPrice = weightsConfig["14g"] || 0;
-  const ozUnitPrice = weightsConfig["1 oz"] || 0;
+  const deal = DEALS[selectedTier];
+  const weights = WEIGHTS[selectedTier];
+  // Savings against the tier chart price per unit (same as the client deals page)
+  const half = weights["14g"] || 0;
+  const oz = weights["1 oz"] || 0;
   const shopHref = `/flowers?tier=${encodeURIComponent(selectedTier)}`;
 
-  const cards = [
+  const cards: Card[] = [
     {
       title: "Bundle Deal",
-      tag: "MOST POPULAR",
+      tag: "Most Popular",
       desc: `Mix any ${selectedTier} strains by the half ounce.`,
-      rows: [2, 3, 4].map((k) => ({ label: `${k} half ounces`, price: dealConfig.half[k], save: halfUnitPrice * k - dealConfig.half[k] })),
+      rows: [2, 3, 4].map((k) => ({ label: `${k} Half Ounces`, price: deal.half[k], save: half * k - deal.half[k] })),
     },
     {
       title: "Stack & Save",
-      tag: "BEST VALUE",
+      tag: "Best Value",
       desc: "Stock up by the ounce and save more with every one.",
-      rows: [2, 3, 4].map((k) => ({ label: `${k} oz`, price: dealConfig.oz[k], save: ozUnitPrice * k - dealConfig.oz[k] })),
+      rows: [2, 3, 4].map((k) => ({ label: `${k} oz`, price: deal.oz[k], save: oz * k - deal.oz[k] })),
     },
     {
       title: "The Half-Pound Haul",
-      tag: "BIGGEST SAVINGS",
+      tag: "Biggest Savings",
       desc: `Half a pound of ${selectedTier} at our lowest price.`,
-      rows: [{ label: "8 oz", price: dealConfig.haul, save: ozUnitPrice * 8 - dealConfig.haul }],
+      rows: [{ label: "8 oz", price: deal.haul, save: oz * 8 - deal.haul }],
     },
   ];
+  const wakeCard: Card = {
+    title: "Wake & Bake",
+    tag: wakeOn ? "On Now · Ends 12PM" : "9AM to 12PM",
+    desc: `One ${selectedTier} half ounce, mornings only. Limit 1 per day.`,
+    rows: [{ label: "1 Half Ounce", price: deal.wake, save: half ? half - deal.wake : 0 }],
+    wake: true,
+  };
+  if (wakeOn) cards.unshift(wakeCard);
+  else cards.push(wakeCard);
 
-  // Markup mirrors the client deals.html + dealsPage() in site.js (2026-10-16 version)
   return (
     <div className="shell">
       <ShopSidebar activeCategory="deals" />
 
       <main className="shell__main">
-        <section className="dealhead">
-          <h1>{h1 || "Daily Cannabis Deals"}</h1>
-          <p className="dealsum">{DEALS_SUMMARY}</p>
-          <span className="updated">{DEALS_UPDATED}</span>
-        </section>
-        {/* All three tiers in a real HTML table (client site, Oct 25 content update) */}
-        <div dangerouslySetInnerHTML={{ __html: DEALS_TABLE_HTML }} />
-        <div className="seglab">
-          <span>3 tiers, same deals</span>
-          <small>Pick your flower level</small>
+        <div className="pagehead">
+          <div>
+            <span data-nosnippet="" className="eyebrow catlabel">
+              SAVE EVERY DAY
+            </span>
+            <h1>{h1 || "Daily Cannabis Deals"}</h1>
+          </div>
         </div>
-        <div className="seg seg--green seg--3" role="tablist" aria-label="Flower tier">
+        <p className="catintro">{DEALS_INTRO}</p>
+
+        <div className="seg seg--green seg--3 seg--top" role="tablist" aria-label="Flower tier">
           {TIER_ORDER.map((tier) => (
             <button
               key={tier}
@@ -111,68 +109,53 @@ export function DealsView({ h1 = "" }: { h1?: string }) {
             </button>
           ))}
         </div>
-        <span className="muted tiernote">{meta.tagline}</span>
-
-        <div className={`wakebar ${wakeOn ? "is-on" : ""}`}>
-          {wakeOn ? (
-            <>
-              <span>
-                <b>Wake &amp; Bake is on</b>½ oz {selectedTier} for ${dealConfig.wake} · ends 12PM · limit 1
-              </span>
-              <Link href={shopHref}>Pick a strain</Link>
-            </>
-          ) : (
-            <span>
-              <b>Wake &amp; Bake</b>Daily 9AM to 12PM · ½ oz from ${lowestWake}
-            </span>
-          )}
-        </div>
 
         <div className="dealcards">
-          {cards.map((c) => (
-            <div key={c.title} className="dealcard">
-              <div className="dealcard__h">
-                <strong>{c.title}</strong>
-                <span className="dealtag">{c.tag}</span>
-              </div>
-              <span className="muted">{c.desc}</span>
-              {c.rows.map((r) => (
-                <div key={r.label} className="drow">
-                  <span>
-                    <strong>{r.label}</strong>
-                    {r.save > 0 && <span className="ok">Save ${r.save}</span>}
-                  </span>
-                  <b>${r.price}</b>
-                  <Link className="drow__go" href={shopHref} aria-label={`Pick ${selectedTier} strains`}>
-                    →
-                  </Link>
+          {cards.map((c) => {
+            const wakeLive = c.wake && wakeOn;
+            return (
+              <div key={c.title} className={`dealcard${wakeLive ? " dealcard--wake" : ""}`}>
+                <div className="dealcard__h">
+                  <strong>{c.title}</strong>
+                  <span className={`dealtag${wakeLive ? " dealtag--or" : ""}`}>{c.tag}</span>
                 </div>
-              ))}
-            </div>
-          ))}
+                <span className="muted">{c.desc}</span>
+                {c.rows.map((r) => (
+                  <div key={r.label} className="drow">
+                    <span>
+                      <strong>{r.label}</strong>
+                      {r.save > 0 && <span className="ok">Save ${r.save}</span>}
+                    </span>
+                    <b>${r.price}</b>
+                    {c.wake && !wakeOn ? (
+                      <span className="drow__go drow__go--off" aria-hidden="true">
+                        →
+                      </span>
+                    ) : (
+                      <Link
+                        className={`drow__go${c.wake ? " drow__go--or" : ""}`}
+                        href={shopHref}
+                        aria-label={c.wake ? `Pick a ${selectedTier} strain` : `Pick ${selectedTier} strains`}
+                      >
+                        →
+                      </Link>
+                    )}
+                  </div>
+                ))}
+                {/* "today" before 9AM DC time, otherwise "tomorrow" (needs the browser clock) */}
+                {c.wake && !wakeOn && isBrowser && now && (
+                  <span className="muted dealcard__when">Opens at 9AM {now.hour < 9 ? "today" : "tomorrow"}</span>
+                )}
+              </div>
+            );
+          })}
         </div>
 
-        {nextTier && (
-          <div className="nudge">
-            <span>
-              <b>Want something stronger?</b>
-              <span>
-                Same deals on {nextTier}, 2 half ounces for ${DEALS[nextTier].half[2]}.
-              </span>
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedTier(nextTier);
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
-            >
-              See {nextTier}
-            </button>
-          </div>
-        )}
-
         <p className="fine center">Deals apply automatically in your cart when you add the matching flower.</p>
+
+        <div className="dealfaq">
+          <FaqSection title="Deals FAQ" items={DEALS_FAQ} headingId="deals-faq-h" />
+        </div>
       </main>
 
       {/* ================= 3. DESKTOP RIGHT RAIL (Order Sidebar) ================= */}

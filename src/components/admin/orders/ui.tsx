@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { AdminOrder, OrderStatus } from './types';
-import { ACCENT, STATUS, TIMELINE, buildCopyText, copyToClipboard, timelineIndex } from './status';
+import { ACCENT, STATUS, TIMELINE, buildConfirmationText, buildCopyText, copyToClipboard, smsHref, timelineIndex } from './status';
 
 export function StatusBadge({ status }: { status: OrderStatus }) {
   return (
@@ -193,3 +193,42 @@ export const BackIcon = ({ className, size = 22 }: IconProps) => (
     <path d="M15 6l-6 6 6 6" />
   </svg>
 );
+
+/** "Copy confirmation" and "Text confirmation" under "Copy order info" (client request, Nov 30) */
+export function ConfirmationButtons({ order }: { order: AdminOrder }) {
+  const [toast, setToast] = useState<string | null>(null);
+  const text = buildConfirmationText(order);
+  const phone = order.customer.phone || '';
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          onClick={async () => {
+            const ok = await copyToClipboard(text);
+            setToast(ok ? 'Confirmation copied. Paste it in your text to the customer.' : "Couldn't copy. Long-press to select the text instead.");
+            setTimeout(() => setToast(null), 4000);
+          }}
+          className="flex h-11 items-center justify-center gap-1.5 rounded-[10px] bg-[#3F6E3F] text-sm font-semibold text-white"
+        >
+          <CopyIcon size={16} /> Copy confirmation
+        </button>
+        {phone ? (
+          <a
+            href={smsHref(phone, text)}
+            className="flex h-11 items-center justify-center gap-1.5 rounded-[10px] border border-[#d4d4d8] bg-white text-sm font-semibold"
+          >
+            <ChatIcon className="stroke-current" /> Text confirmation
+          </a>
+        ) : (
+          <span className="flex h-11 items-center justify-center rounded-[10px] border border-[#e4e4e7] text-sm text-[#a1a1aa]">No phone</span>
+        )}
+      </div>
+      {toast && (
+        <p role="status" className="rounded-[10px] bg-[#dcfce7] px-3 py-2 text-sm font-medium text-[#166534]">
+          {toast}
+        </p>
+      )}
+    </div>
+  );
+}

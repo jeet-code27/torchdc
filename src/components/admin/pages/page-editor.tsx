@@ -122,11 +122,11 @@ export function BuiltInPageEditor({ pageKey, canEdit, onBack }: { pageKey: strin
       </div>
 
       <p className="text-xs text-muted-foreground">
-        The search title, description, H1 and canonical are set on Admin › SEO. {isHome ? "The H1 sits above the intro." : "The H1 set there replaces the first heading in the text below."}
+        The search title, description, H1 and canonical are set on Admin › SEO. {isHome ? "The H1 sits above the intro, near the bottom of the homepage." : "The H1 set there replaces the first heading in the text below."}
       </p>
 
       <section className="p-4 rounded-xl border border-border bg-card space-y-2">
-        <label className={labelCls}>{isHome ? "Intro under the banner" : "Page text"}</label>
+        <label className={labelCls}>{isHome ? "About Torch text (under the H1)" : "Page text"}</label>
         <textarea
           rows={isHome ? 6 : 28}
           className={codeCls}
@@ -139,16 +139,6 @@ export function BuiltInPageEditor({ pageKey, canEdit, onBack }: { pageKey: strin
 
       {isHome && (
         <>
-          <section className="p-4 rounded-xl border border-border bg-card space-y-2">
-            <label className={labelCls}>Fact chips (one per line)</label>
-            <textarea
-              rows={6}
-              className={inputCls}
-              disabled={!canEdit}
-              value={draft.chips.join("\n")}
-              onChange={(e) => setDraft({ ...draft, chips: e.target.value.split("\n") })}
-            />
-          </section>
           <section className="p-4 rounded-xl border border-border bg-card space-y-3">
             <label className={labelCls}>Homepage FAQ (also the homepage&apos;s FAQ schema)</label>
             <FaqListEditor items={draft.faq} onChange={(faq) => setDraft({ ...draft, faq })} disabled={!canEdit} />

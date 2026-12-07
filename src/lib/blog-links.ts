@@ -5,7 +5,7 @@ export const SAME_DAY_PATH = "/same-day-cannabis-delivery-washington-dc";
 
 export const SHOP_CATEGORIES: { slug: string; label: string; href: string }[] = [
   { slug: "flowers", label: "Flower", href: "/flowers" },
-  { slug: "pre-rolls", label: "Pre-rolls", href: "/product-category/pre-rolls" },
+  { slug: "pre-rolls", label: "Pre-Rolls", href: "/product-category/pre-rolls" },
   { slug: "disposables", label: "Disposables", href: "/product-category/disposables" },
   { slug: "cartridges", label: "Cartridges", href: "/product-category/cartridges" },
   { slug: "concentrates", label: "Concentrates", href: "/product-category/concentrates" },

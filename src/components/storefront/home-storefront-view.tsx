@@ -1,5 +1,6 @@
 "use client";
 
+import { useLiveSearch } from "./live-search";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -31,6 +32,7 @@ export function HomeStorefrontView({ products, copy = DEFAULT_HOME_COPY }: HomeS
   const router = useRouter();
   const { fulfillment, setFulfillment } = useCart();
   const [searchQuery, setSearchQuery] = React.useState("");
+  const live = useLiveSearch(searchQuery, "home");
 
   // Group products by category - Exactly 4 client Best Sellers
   const bestSellers = React.useMemo(() => {
@@ -105,12 +107,25 @@ export function HomeStorefrontView({ products, copy = DEFAULT_HOME_COPY }: HomeS
     () => false
   );
 
+  // Desktop shows 6 (two even rows of 3): the flagged products first, then other products with no badge,
+  // and never the same product in both sections (client site fill(), Nov 29)
+  const [best6, new6] = React.useMemo(() => {
+    const plain = (p: ShopProduct): ShopProduct => ({ ...p, isBestSeller: false, isNewArrival: false, badge: undefined });
+    const fill = (list: ShopProduct[], skip: ShopProduct[]) => {
+      const taken = new Set([...list, ...skip].map((p) => p.id));
+      return [...list, ...products.filter((p) => !taken.has(p.id)).map(plain)].slice(0, 6);
+    };
+    const best = fill(bestSellers, newArrivals);
+    return [best, fill(newArrivals, best)];
+  }, [products, bestSellers, newArrivals]);
+  const flagged = React.useMemo(() => new Set([...bestSellers, ...newArrivals].map((p) => p.id)), [bestSellers, newArrivals]);
+
   // Desktop sections, same order as the client site: Best Sellers, New Arrivals, then each category
   const desktopSections = [
-    { id: "best", title: "Best Sellers", list: bestSellers, badge: "Best Seller", href: "/shop?category=best-sellers" },
-    { id: "new", title: "New Arrivals", list: newArrivals, badge: "New", href: "/shop?category=new-arrivals" },
+    { id: "best", title: "Best Sellers", list: best6, badge: "Best Seller", href: "/shop?category=best-sellers" },
+    { id: "new", title: "New Arrivals", list: new6, badge: "New", href: "/shop?category=new-arrivals" },
     { id: "flowers", title: "Flower", list: flowers, badge: "", href: "/flowers" },
-    { id: "pre-rolls", title: "Pre-rolls", list: preRolls, badge: "", href: "/product-category/pre-rolls" },
+    { id: "pre-rolls", title: "Pre-Rolls", list: preRolls, badge: "", href: "/product-category/pre-rolls" },
     { id: "disposables", title: "Disposables", list: disposables, badge: "", href: "/product-category/disposables" },
     { id: "cartridges", title: "Cartridges", list: cartridges, badge: "", href: "/product-category/cartridges" },
     { id: "concentrates", title: "Concentrates", list: concentrates, badge: "", href: "/product-category/concentrates" },
@@ -147,25 +162,13 @@ export function HomeStorefrontView({ products, copy = DEFAULT_HOME_COPY }: HomeS
             placeholder="What are you looking for today?"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            {...live.inputProps}
           />
+          {live.dropdown}
         </form>
 
         {/* Hero Banner Carousel */}
         <StoreHeroCarousel />
-
-        {/* Homepage H1 and facts, directly under the banner (no "Read more") */}
-        <section className="about">
-          <h1>{copy.h1}</h1>
-          {/* Paragraphs as HTML (links allowed); display: contents keeps them direct children for the client CSS */}
-          <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: copy.introHtml }} />
-          {copy.chips.length > 0 && (
-            <ul className="factchips">
-              {copy.chips.map((c) => (
-                <li key={c}>{c}</li>
-              ))}
-            </ul>
-          )}
-        </section>
 
         {/* Order mode (Delivery vs Pickup). Hidden on desktop by client CSS (>= 1100px) */}
         <div className="orderbtns">
@@ -216,7 +219,6 @@ export function HomeStorefrontView({ products, copy = DEFAULT_HOME_COPY }: HomeS
         </div>
 
         {/* Delivery areas grouped by state (one block; client CSS lays it out for mobile and desktop) */}
-        <HomeNeighborhoodTabs />
 
         {/* Desktop sections (shown >= 1100px by client CSS), ids match the left menu */}
         <div className="dsecs">
@@ -232,15 +234,27 @@ export function HomeStorefrontView({ products, copy = DEFAULT_HOME_COPY }: HomeS
                 </div>
                 <div className="grid grid--3">
                   {sec.list.slice(0, 6).map((p) => (
-                    <ShopProductCard key={`d-${p.id}`} product={withBadge(p, sec.badge)} />
+                    <ShopProductCard
+                      key={`d-${p.id}`}
+                      product={(sec.id === "best" || sec.id === "new") && !flagged.has(p.id) ? p : withBadge(p, sec.badge)}
+                    />
                   ))}
                 </div>
               </section>
             ))}
         </div>
 
-        {/* FAQ (desktop: info column), same as the client site's dinfo--faq */}
+        {/* Client site, Nov 29: About Torch (the page's H1) → We Deliver to Your Neighborhood → FAQ, at the bottom */}
         <div className="dinfo dinfo--faq">
+          <section className="about">
+            <span data-nosnippet="" className="about__eyebrow">
+              ABOUT TORCH
+            </span>
+            <h1>{copy.h1}</h1>
+            {/* Paragraphs as HTML (links allowed); display: contents keeps them direct children for the client CSS */}
+            <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: copy.introHtml }} />
+          </section>
+          <HomeNeighborhoodTabs />
           <FaqSection title="Frequently Asked Questions" items={copy.faq} />
         </div>
       </main>

@@ -88,7 +88,7 @@ export function FooterNeighborhoods() {
           </div>
         </details>
       ))}
-      <p className="fmore-note">Don&apos;t see yours? We deliver anywhere in DC and up to 25 miles into Maryland and Virginia.</p>
+      <p className="fmore-note">Don&apos;t see your area? Call or text (202) 468-1966 and we&apos;ll let you know if we deliver there.</p>
     </div>
   );
 }

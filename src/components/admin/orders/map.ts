@@ -9,6 +9,20 @@ import { normalizeTier } from '@/lib/deals';
  * - Checkout stores "Needs change for $X" inside deliveryNotes as well as in changeFor;
  *   the screens show changeFor on its own, so that line is left out of the note.
  */
+function toItem(i: any) {
+  return {
+    name: i.name,
+    quantity: Number(i.quantity) || 1,
+    price: Number(i.price) || 0,
+    weight: i.weight || undefined,
+    category: i.category || undefined,
+    tier: normalizeTier(i.tier || "") || undefined,
+    productId: i.productId ? String(i.productId) : undefined,
+    image: i.image || undefined,
+    addedByStaff: Boolean(i.addedByStaff) || undefined,
+  };
+}
+
 export function toAdminOrder(raw: any): AdminOrder {
   const status: OrderStatus = raw.orderStatus === 'ready_for_pickup' ? 'out_for_delivery' : raw.orderStatus;
   const note = String(raw.deliveryNotes || '')
@@ -25,14 +39,9 @@ export function toAdminOrder(raw: any): AdminOrder {
     deliveryNotes: note || undefined,
     changeFor: raw.changeFor || undefined,
     staffNotes: raw.staffNotes || '',
-    items: (raw.items || []).map((i: any) => ({
-      name: i.name,
-      quantity: Number(i.quantity) || 1,
-      price: Number(i.price) || 0,
-      weight: i.weight || undefined,
-      category: i.category || undefined,
-      tier: normalizeTier(i.tier || "") || undefined,
-    })),
+    items: (raw.items || []).map(toItem),
+    originalItems: Array.isArray(raw.originalItems) && raw.originalItems.length ? raw.originalItems.map(toItem) : undefined,
+    originalTotal: typeof raw.originalTotal === 'number' ? raw.originalTotal : undefined,
     subtotal: Number(raw.subtotal) || 0,
     discountAmount: Number(raw.discountAmount) || 0,
     deliveryFee: Number(raw.deliveryFee) || 0,
@@ -43,6 +52,7 @@ export function toAdminOrder(raw: any): AdminOrder {
     isAgeVerified: Boolean(raw.isAgeVerified),
     isTest: Boolean(raw.isTest),
     createdAt: new Date(raw.createdAt).toISOString(),
+    updatedAt: raw.updatedAt ? new Date(raw.updatedAt).toISOString() : undefined,
     history: (raw.history || []).map((h: any) => ({ at: new Date(h.at).toISOString(), label: h.label })),
   };
 }

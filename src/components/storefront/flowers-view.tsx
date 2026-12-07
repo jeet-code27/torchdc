@@ -88,17 +88,18 @@ export function FlowersView({
 
         {/* Main Center Content */}
         <main className="shell__main">
-          {/* Flower Hero Banner */}
-          {/* Client site, Nov 9: intro wraps around the jar on phones; text left, jar right on desktop */}
-          <section className="phero phero--wrap">
+          {/* Client site, Nov 30: same header as the other category pages (label, H1, intro; no card or photo) */}
+          <div className="pagehead">
             <div>
-              {copy.label && <span className="eyebrow">{copy.label}</span>}
+              {copy.label && (
+                <span data-nosnippet="" className="eyebrow catlabel">
+                  {copy.label}
+                </span>
+              )}
               <h1>{copy.h1}</h1>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/assets/img/flower.webp" alt="" />
-              {copy.intro && <p className="catintro" dangerouslySetInnerHTML={{ __html: copy.intro }} />}
             </div>
-          </section>
+          </div>
+          {copy.intro && <p className="catintro" dangerouslySetInnerHTML={{ __html: copy.intro }} />}
 
           {/* 3 Tier Buttons */}
           <div className="tiers" role="tablist" aria-label="Select flower tier">

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import OrderDetailView from "@/components/admin/orders/OrderDetailView";
 import { postOrderStatus, toAdminOrder } from "@/components/admin/orders/map";
 import type { AdminOrder, OrderStatus } from "@/components/admin/orders/types";
@@ -11,6 +11,7 @@ import { LightSurface } from "@/components/admin/light-surface";
 export default function AdminOrderDetailPage() {
   const params = useParams();
   const orderId = params?.id as string;
+  const startEditing = useSearchParams()?.get("edit") === "1";
   const [order, setOrder] = React.useState<AdminOrder | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -71,6 +72,8 @@ export default function AdminOrderDetailPage() {
         saveStaffNote={saveStaffNote}
         printHref={`/admin/orders/${order._id}/full?print=1`}
         moreHref={`/admin/orders/${order._id}/full`}
+        onOrderChange={setOrder}
+        startEditing={startEditing}
       />
     </LightSurface>
   );

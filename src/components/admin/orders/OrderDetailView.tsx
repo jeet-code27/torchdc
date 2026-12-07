@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { AdminOrder, OrderStatus, SetOrderStatus } from './types';
 import { STATUS, addressLine, copyToClipboard, dateTime, itemCount, money, saveErrorText, waitedSince } from './status';
-import { ArrowIcon, BackIcon, CheckIcon, CopyIcon, CopyOrderButton, NavIcon, NoteBox, PhoneIcon, StatusBadge, Timeline, ChatIcon } from './ui';
+import { ArrowIcon, BackIcon, CheckIcon, ConfirmationButtons, CopyIcon, CopyOrderButton, NavIcon, NoteBox, PhoneIcon, StatusBadge, Timeline, ChatIcon } from './ui';
+import OrderItemsEditor from './OrderItemsEditor';
 
 export type OrderDetailViewProps = {
   order: AdminOrder;
@@ -16,15 +17,30 @@ export type OrderDetailViewProps = {
   moreHref?: string;
   /** Orders still confirmed after this many hours get a "Waiting" warning. */
   staleAfterHours?: number;
+  /** Called with the saved order after staff edit its items */
+  onOrderChange?: (order: AdminOrder) => void;
+  /** Open the "Edit items" screen right away (?edit=1 from the full-details page) */
+  startEditing?: boolean;
 };
 
-export default function OrderDetailView({ order, setStatus, saveStaffNote, backHref = '/admin/orders', printHref, moreHref, staleAfterHours = 2 }: OrderDetailViewProps) {
+export default function OrderDetailView({
+  order,
+  setStatus,
+  saveStaffNote,
+  backHref = '/admin/orders',
+  printHref,
+  moreHref,
+  staleAfterHours = 2,
+  onOrderChange,
+  startEditing = false,
+}: OrderDetailViewProps) {
   const [status, setLocalStatus] = useState<OrderStatus>(order.orderStatus);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState(order.staffNotes || '');
   const [noteState, setNoteState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [addrCopied, setAddrCopied] = useState(false);
+  const [editing, setEditing] = useState(startEditing);
   const noteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => setLocalStatus(order.orderStatus), [order.orderStatus]);
@@ -38,6 +54,15 @@ export default function OrderDetailView({ order, setStatus, saveStaffNote, backH
   const stale = (status === 'pending' || status === 'confirmed') && ageHours >= staleAfterHours;
   const customerNote = order.deliveryNotes?.trim();
   const phone = order.customer.phone?.replace(/[^\d+]/g, '');
+  // Items can be edited until the order goes out (client request, Nov 30)
+  const canEditItems = Boolean(onOrderChange) && (status === 'pending' || status === 'confirmed');
+  // Lines staff removed: in what the customer ordered, no longer on the order
+  const removedLines = (order.originalItems || []).filter(
+    (o) => !order.items.some((i) => (i.productId && i.productId === o.productId ? i.weight === o.weight : i.name === o.name && i.weight === o.weight))
+  );
+  // Anything the line items, deals and delivery don't explain (a total set by hand)
+  const adjustment =
+    Math.round((order.total - ((order.subtotal ?? order.total) - (order.discountAmount || 0) + (order.fulfillment === 'delivery' ? order.deliveryFee || 0 : 0))) * 100) / 100;
 
   async function change(to: OrderStatus) {
     const prev = status;
@@ -101,6 +126,7 @@ export default function OrderDetailView({ order, setStatus, saveStaffNote, backH
         {customerNote && <NoteBox text={customerNote} large />}
 
         <CopyOrderButton order={order} full />
+        <ConfirmationButtons order={order} />
 
         <Card>
           <div className="flex flex-col gap-0.5">
@@ -155,17 +181,44 @@ export default function OrderDetailView({ order, setStatus, saveStaffNote, backH
         )}
 
         <Card>
-          <Label>ITEMS ({itemCount(order)})</Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label>ITEMS ({itemCount(order)})</Label>
+            {order.originalTotal !== undefined && (
+              <span className="text-xs font-semibold text-[#c2410c]">Edited by staff · was {money(order.originalTotal)}</span>
+            )}
+          </div>
           {order.items.map((i, k) => (
             <div key={k} className="flex items-start gap-3">
               <span className="min-w-6 text-[15px] font-bold text-[#4c6e4d]">{i.quantity}×</span>
               <div className="flex flex-1 flex-col gap-0.5">
                 <span className="text-[15px] font-semibold leading-snug">{i.name}</span>
-                <span className="text-[13px] text-[#52525b]">{[i.category, i.weight].filter(Boolean).join(' · ')}</span>
+                <span className="text-[13px] text-[#52525b]">
+                  {[i.category, i.weight].filter(Boolean).join(' · ')}
+                  {i.addedByStaff ? ' · Added by staff' : ''}
+                </span>
               </div>
               <span className="text-[15px] font-semibold">{money(i.price * i.quantity)}</span>
             </div>
           ))}
+          {removedLines.map((i, k) => (
+            <div key={`r-${k}`} className="flex items-start gap-3 opacity-50">
+              <span className="min-w-6 text-[15px] font-bold">0×</span>
+              <div className="flex flex-1 flex-col gap-0.5">
+                <span className="text-[15px] font-semibold leading-snug line-through">{i.name}</span>
+                <span className="text-[13px] text-[#c2410c]">Removed{i.weight ? ` · ${i.weight}` : ''}</span>
+              </div>
+              <span className="text-[15px]">{money(0)}</span>
+            </div>
+          ))}
+          {canEditItems && (
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className="flex h-11 items-center justify-center rounded-[10px] border border-[#d4d4d8] bg-white text-sm font-semibold"
+            >
+              Edit items
+            </button>
+          )}
         </Card>
 
         <Card>
@@ -180,6 +233,7 @@ export default function OrderDetailView({ order, setStatus, saveStaffNote, backH
               value={order.deliveryFee ? money(order.deliveryFee) : <span className="font-semibold text-[#1f6b33]">Free</span>}
             />
           )}
+          {adjustment !== 0 && <Row label="Adjusted by staff" value={`${adjustment < 0 ? '-' : '+'}${money(Math.abs(adjustment))}`} />}
           <Row label="Change needed" value={order.changeFor ? `For $${order.changeFor}` : 'None'} />
           <div className="flex items-baseline justify-between border-t border-[#f0f0f2] pt-2">
             <span className="text-base font-semibold">{order.paymentStatus === 'paid' ? 'Collected' : 'Collect'}</span>
@@ -231,6 +285,17 @@ export default function OrderDetailView({ order, setStatus, saveStaffNote, backH
           </div>
         )}
       </div>
+
+      {editing && canEditItems && (
+        <OrderItemsEditor
+          order={order}
+          onClose={() => setEditing(false)}
+          onSaved={(o) => {
+            setEditing(false);
+            onOrderChange?.(o);
+          }}
+        />
+      )}
 
       {(conf.next || status === 'pending') && (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t md:left-64 border-[#e4e4e7] bg-white shadow-[0_-6px_20px_rgba(0,0,0,0.08)]">

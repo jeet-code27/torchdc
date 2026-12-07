@@ -44,6 +44,7 @@ interface OrderItem {
   weight?: string;
   category?: string;
   quantity: number;
+  addedByStaff?: boolean;
 }
 
 interface OrderDetail {
@@ -65,6 +66,9 @@ interface OrderDetail {
   items: OrderItem[];
   subtotal: number;
   deliveryFee: number;
+  discountAmount?: number;
+  couponCode?: string;
+  originalTotal?: number;
   total: number;
   paymentMethod: "cash_on_delivery" | "cash_on_pickup";
   paymentStatus: "pending" | "paid" | "failed";
@@ -324,6 +328,14 @@ export default function SingleOrderDetailPage() {
         </div>
 
         <div className="flex items-center gap-2">
+          {(order.orderStatus === "pending" || order.orderStatus === "confirmed") && (
+            <Link
+              href={`/admin/orders/${order._id}?edit=1`}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-card hover:bg-muted border border-border text-foreground text-xs font-medium shadow-sm transition"
+            >
+              Edit items
+            </Link>
+          )}
           <button
             onClick={() => window.print()}
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-card hover:bg-muted border border-border text-foreground text-xs font-medium shadow-sm transition"
@@ -338,7 +350,7 @@ export default function SingleOrderDetailPage() {
       <div className="hidden print:block border-b border-border pb-4 mb-4">
         <div className="flex justify-between items-start">
           <div>
-            <h1 className="text-2xl font-bold text-foreground">TORCH DISPENSARY</h1>
+            <h1 className="text-2xl font-bold text-foreground">Torch</h1>
             <p className="text-xs text-muted-foreground">1000 G St NW, Washington, DC 20001</p>
             <p className="text-xs text-muted-foreground">Delivery Hotline & Curbside Pickup</p>
           </div>
@@ -430,6 +442,7 @@ export default function SingleOrderDetailPage() {
                         </span>
                       )}
                       <span>Price: ${item.price.toFixed(2)}</span>
+                      {item.addedByStaff && <span className="text-[11px] font-medium">Added by staff</span>}
                     </div>
                   </div>
 
@@ -449,10 +462,33 @@ export default function SingleOrderDetailPage() {
                 <span>Subtotal</span>
                 <span className="font-medium text-foreground">${order.subtotal.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between text-xs text-muted-foreground">
-                <span>DC Metro Delivery</span>
-                <span className="font-semibold text-emerald-600 dark:text-emerald-400">FREE</span>
-              </div>
+              {!!order.discountAmount && (
+                <div className="flex justify-between text-xs text-muted-foreground">
+                  <span>{order.couponCode ? `Deals & coupon (${order.couponCode})` : "Deals"}</span>
+                  <span className="font-medium text-foreground">-${order.discountAmount.toFixed(2)}</span>
+                </div>
+              )}
+              {order.fulfillment === "delivery" && (
+                <div className="flex justify-between text-xs text-muted-foreground">
+                  <span>Delivery</span>
+                  {order.deliveryFee ? (
+                    <span className="font-medium text-foreground">${order.deliveryFee.toFixed(2)}</span>
+                  ) : (
+                    <span className="font-semibold text-emerald-600 dark:text-emerald-400">FREE</span>
+                  )}
+                </div>
+              )}
+              {(() => {
+                // A total set by hand when staff edited the items
+                const fee = order.fulfillment === "delivery" ? order.deliveryFee || 0 : 0;
+                const adj = Math.round((order.total - (order.subtotal - (order.discountAmount || 0) + fee)) * 100) / 100;
+                return adj !== 0 ? (
+                  <div className="flex justify-between text-xs text-muted-foreground">
+                    <span>Adjusted by staff</span>
+                    <span className="font-medium text-foreground">{adj < 0 ? "-" : "+"}${Math.abs(adj).toFixed(2)}</span>
+                  </div>
+                ) : null;
+              })()}
               <div className="pt-2 border-t border-border flex justify-between text-base font-bold text-foreground">
                 <span>Total Amount Due</span>
                 <span className="text-primary">${order.total.toFixed(2)}</span>

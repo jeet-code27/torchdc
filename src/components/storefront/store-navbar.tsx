@@ -1,5 +1,6 @@
 "use client";
 
+import { useLiveSearch } from "./live-search";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,7 +12,7 @@ import { MenuNeighborhoods } from "./location-lists";
 // Mobile menu, same order as the client site (Oct 22)
 const MOBILE_LINKS = [
   { href: "/flowers", label: "Flower" },
-  { href: "/product-category/pre-rolls", label: "Pre-rolls" },
+  { href: "/product-category/pre-rolls", label: "Pre-Rolls" },
   { href: "/product-category/disposables", label: "Disposables" },
   { href: "/product-category/cartridges", label: "Cartridges" },
   { href: "/product-category/concentrates", label: "Concentrates" },
@@ -47,8 +48,10 @@ export function StoreNavbar() {
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [searchQuery, setSearchQuery] = React.useState("");
 
+  const live = useLiveSearch(searchQuery, "header");
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    live.close();
     if (searchQuery.trim()) {
       router.push(`/shop?q=${encodeURIComponent(searchQuery.trim())}`);
     }
@@ -125,7 +128,9 @@ export function StoreNavbar() {
               placeholder="What are you looking for today?"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              {...live.inputProps}
             />
+            {live.dropdown}
           </form>
 
           {/* Desktop Nav */}

@@ -81,7 +81,8 @@ export default async function AreaPage({ params }: AreaPageProps) {
 
   const key = `area:${areaSlug}`;
   const savedBody = page ? await pageBody(key, page.body) : custom!.body;
-  const body = withH1(savedBody, await pageH1(key));
+  // Client site, Nov 30: no "Last updated" line on location pages (also removed from text saved on Admin › Pages)
+  const body = withH1(savedBody, await pageH1(key)).replace(/\s*<span class="updated">Last updated:[^<]*<\/span>/g, "");
   const schema = custom
     ? customPageSchema(custom)
     : savedBody === page!.body
