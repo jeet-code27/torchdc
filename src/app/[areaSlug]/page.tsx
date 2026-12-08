@@ -91,7 +91,7 @@ export default async function AreaPage({ params }: AreaPageProps) {
 
   let railProducts: Awaited<ReturnType<typeof getShopProducts>> = [];
   if (body.includes('data-slot="rail-best"')) {
-    const allProducts = await getShopProducts();
+    const allProducts = (await getShopProducts()).filter((p) => p.inStock !== false);
     // Same as the client rail (data-rail="best" data-min="4"): best sellers, topped up to 4
     const best = allProducts.filter((p) => p.isBestSeller);
     railProducts =

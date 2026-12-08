@@ -51,6 +51,7 @@ export interface ProductDetailData {
     image: string;
     strain?: string;
     tier?: string;
+    inStock?: boolean;
   }>;
 }
 
@@ -503,6 +504,7 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
           strain: strain.toLowerCase() || undefined,
           subtitle: [tierName, strain].filter(Boolean).join(" · "),
           hasOptions: Boolean(tierName),
+          inStock: r.inStock !== false,
         };
       }),
     [product.relatedProducts, isFlower, catSlug, tierName]
@@ -541,7 +543,9 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
     (typeof (product.images?.[0] as any) === "string" ? (product.images[0] as unknown as string) : null) ||
     "/images/placeholder-product.png";
 
+  const soldOut = product.inStock === false;
   const handleAddToCart = () => {
+    if (soldOut) return;
     const itemWeight =
       hasVariants && activeVariant.name !== "Standard"
         ? activeVariant.name
@@ -690,6 +694,12 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
 
             {/* Desktop buy bar (inside pdp__info, hidden on mobile by CSS) */}
             <div className="pdp__buy">
+              {soldOut ? (
+                <button type="button" className="buybtn buybtn--soldout" disabled>
+                  Sold Out
+                </button>
+              ) : (
+              <>
               <div className="stepper">
                 <button
                   type="button"
@@ -715,6 +725,8 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
               >
                 Add to cart · ${currentPrice * quantity}
               </button>
+              </>
+              )}
             </div>
           </div>
         </div>
@@ -743,6 +755,12 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
 
       {/* ================= MOBILE FLOATING STICKY ACTION BAR ================= */}
       <div className="buybar">
+        {soldOut ? (
+          <button type="button" className="buybtn buybtn--soldout" disabled>
+            Sold Out
+          </button>
+        ) : (
+        <>
         <div className="stepper">
           <button
             type="button"
@@ -769,6 +787,8 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
         >
           Add to cart · ${currentPrice * quantity}
         </button>
+        </>
+        )}
       </div>
     </>
   );

@@ -262,6 +262,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         "/images/placeholder-product.png",
       strain: rStrain,
       tier,
+      inStock: r.inStock !== false,
     };
   });
 

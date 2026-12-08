@@ -20,6 +20,8 @@ export async function GET(req: NextRequest) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const filter: Record<string, any> = {
       isActive: true,
+      // Used by the add-on suggestions in the cart: sold-out products can't be added
+      inStock: { $ne: false },
     };
 
     if (q) {

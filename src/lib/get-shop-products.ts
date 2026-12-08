@@ -15,12 +15,13 @@ export async function getShopProducts(): Promise<ShopProduct[]> {
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const products = await Product.find({ isActive: true, inStock: { $ne: false } })
-      .select("name slug price salePrice images categoryIds isBestSeller isNewArrival strainType tier variants shortDescription")
+    // Sold-out products stay on the menu with a "Sold Out" label (owner, Dec 8); they are listed last
+    const products = await Product.find({ isActive: true })
+      .select("name slug price salePrice images categoryIds isBestSeller isNewArrival strainType tier variants shortDescription inStock")
       .sort({ isBestSeller: -1, isNewArrival: -1, createdAt: -1 })
       .lean();
 
-    return products.map((p) => {
+    const list = products.map((p) => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const catSlugs: string[] = (p.categoryIds || []).map((id: any) =>
         catMap.get(id?.toString()) || ""
@@ -197,6 +198,8 @@ export async function getShopProducts(): Promise<ShopProduct[]> {
         inStock: p.inStock !== false,
       };
     });
+    // In-stock first, same order otherwise (Array.prototype.sort is stable)
+    return list.sort((a, b) => Number(a.inStock === false) - Number(b.inStock === false));
   } catch (error) {
     console.error("Error loading shop products from MongoDB:", error);
     return [];

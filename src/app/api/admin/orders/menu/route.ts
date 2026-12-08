@@ -20,7 +20,7 @@ export async function GET() {
     const docs = await Product.find({ isActive: true }).select("slug price variants").lean();
     const bySlug = new Map(docs.map((d) => [d.slug, d]));
 
-    const menu = products.map((p) => {
+    const menu = products.filter((p) => p.inStock !== false).map((p) => {
       const tierName = p.tier === "exotic" ? "Exotic" : p.tier === "topshelf" ? "Topshelf" : p.tier === "midshelf" ? "Midshelf" : "";
       const weights = tierName ? weightOptions(tierName) : null;
       const doc = bySlug.get(p.slug);

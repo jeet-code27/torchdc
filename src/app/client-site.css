@@ -1220,3 +1220,10 @@ a.btn-wide.btn-wide--ghost {
 @media (min-width: 900px) {
   .blogrow img { width: 140px; height: 105px; }
 }
+
+/* Sold-out products stay on the menu (owner, Dec 8): faded photo and a "Sold Out" tag instead of the add button */
+.pcard--soldout .pcard__img img { opacity: 0.45; filter: grayscale(0.7); }
+.pcard--soldout .pcard__price { color: var(--muted); }
+.soldtag { position: absolute; right: 8px; bottom: 8px; padding: 6px 10px; border-radius: 999px; background: #3F3F46; color: #FFFFFF; font-size: 12px; font-weight: 700; letter-spacing: 0.2px; white-space: nowrap; }
+.soldtag--inline { position: static; }
+.buybtn--soldout, .buybtn--soldout:hover { background: #A1A1AA !important; color: #FFFFFF !important; box-shadow: none !important; cursor: not-allowed; }

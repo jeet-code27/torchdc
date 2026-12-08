@@ -38,11 +38,13 @@ export function ShopProductCard({
   const [justAdded, setJustAdded] = React.useState(false);
 
   const cartItem = items.find((i) => i.id === product.id || i.slug === product.slug);
+  const soldOut = product.inStock === false;
   const cartQty = cartItem ? cartItem.quantity : 0;
 
   const handleAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    if (soldOut) return;
 
     addItem({
       id: product.id,
@@ -128,6 +130,9 @@ export function ShopProductCard({
               ${product.price}
             </span>
           </div>
+          {soldOut ? (
+            <span className="soldtag soldtag--inline">Sold Out</span>
+          ) : (
           <button
             type="button"
             onClick={handleAdd}
@@ -144,6 +149,7 @@ export function ShopProductCard({
               <Plus className="w-4 h-4 stroke-[2.5]" />
             )}
           </button>
+          )}
         </div>
       </div>
     );
@@ -152,7 +158,7 @@ export function ShopProductCard({
   const isIn = justAdded || cartQty > 0;
 
   return (
-    <div className="pcard">
+    <div className={`pcard${soldOut ? " pcard--soldout" : ""}`}>
       <div className="pcard__img">
         <Link href={`/product/${product.slug}`} tabIndex={-1} aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -162,21 +168,25 @@ export function ShopProductCard({
             loading="lazy"
           />
         </Link>
-        {badgeEl}
-        <button
-          className={`add ${isIn ? "is-in" : ""}`}
-          type="button"
-          onClick={handleAdd}
-          aria-label={`Add ${product.name} to cart`}
-        >
-          {justAdded ? (
-            <Check className="w-4 h-4 stroke-[3]" />
-          ) : cartQty > 0 ? (
-            cartQty
-          ) : (
-            "+"
-          )}
-        </button>
+        {!soldOut && badgeEl}
+        {soldOut ? (
+          <span className="soldtag">Sold Out</span>
+        ) : (
+          <button
+            className={`add ${isIn ? "is-in" : ""}`}
+            type="button"
+            onClick={handleAdd}
+            aria-label={`Add ${product.name} to cart`}
+          >
+            {justAdded ? (
+              <Check className="w-4 h-4 stroke-[3]" />
+            ) : cartQty > 0 ? (
+              cartQty
+            ) : (
+              "+"
+            )}
+          </button>
+        )}
       </div>
       <Link className="pcard__name" href={`/product/${product.slug}`}>
         {product.name}

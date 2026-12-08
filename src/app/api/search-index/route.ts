@@ -30,7 +30,7 @@ export async function GET() {
         n: p.name,
         m: p.subtitle || CATEGORY_H1[cat] || "",
         i: p.image,
-        p: `${p.hasOptions ? "from " : ""}$${p.price}`,
+        p: p.inStock === false ? "Sold Out" : `${p.hasOptions ? "from " : ""}$${p.price}`,
         t: [text.get(p.slug) || "", p.subtitle, p.strain, p.tier, cat, CATEGORY_H1[cat], cat === "flowers" ? "flower" : ""]
           .filter(Boolean)
           .join(" ")
